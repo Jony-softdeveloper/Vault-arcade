@@ -22,6 +22,10 @@ npx tsc --noEmit # type check
 - `npm run lint` falla ahora por los archivos de `references/`. Para revisar solo la app: `npx eslint --ignore-pattern 'references/**'`.
 - No hay framework de tests configurado.
 
+## Estilos
+Usa siempre /frontend-design para crear UI.
+
+
 ## Arquitectura
 
 `app/` (App Router) sigue siendo la plantilla de Create Next App. El producto real está por construir a partir del prototipo en `references/templates/`.
