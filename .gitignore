@@ -44,3 +44,5 @@ next-env.d.ts
 # Agent
 .claude
 .codex
+.agents
+skills-lock.json
