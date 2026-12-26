@@ -1,6 +1,6 @@
 # SPEC 01 — MVP visual de Arcade Vault
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** Ninguno
 > **Fecha:** 2026-12-24
 > **Objetivo:** Portar a Next.js las cinco pantallas del prototipo de `references/templates/`, con datos mock y sin juegos reales.
@@ -105,46 +105,46 @@ Reglas para todos los pasos:
 
 **General**
 
-- [ ] `npm run build` termina sin errores.
-- [ ] `npx tsc --noEmit` termina sin errores.
-- [ ] `npx eslint --ignore-pattern 'references/**'` termina sin errores.
-- [ ] Ninguna de las cinco rutas muestra errores en la consola, incluidos los de hidratación, con y sin sesión.
-- [ ] A 1280 px y a 375 px, cada pantalla tiene los mismos textos, bloques y orden que el prototipo.
-- [ ] A 375 px, el botón `≡` abre el menú, y pulsar un enlace o el fondo lo cierra.
-- [ ] "Biblioteca" aparece activa en `/`, `/juego/[id]` y `/juego/[id]/jugar`.
+- [x] `npm run build` termina sin errores.
+- [x] `npx tsc --noEmit` termina sin errores.
+- [x] `npx eslint --ignore-pattern 'references/**'` termina sin errores.
+- [x] Ninguna de las cinco rutas muestra errores en la consola, incluidos los de hidratación, con y sin sesión.
+- [x] A 1280 px y a 375 px, cada pantalla tiene los mismos textos, bloques y orden que el prototipo.
+- [x] A 375 px, el botón `≡` abre el menú, y pulsar un enlace o el fondo lo cierra.
+- [x] "Biblioteca" aparece activa en `/`, `/juego/[id]` y `/juego/[id]/jugar`.
 
 **Biblioteca**
 
-- [ ] `/` muestra 8 juegos.
-- [ ] Buscar `ca` muestra CAÍDA y ROCAS, y ningún otro juego.
-- [ ] El filtro `SHOOTER` muestra solo INVASORES y ROCAS.
-- [ ] Una búsqueda sin coincidencias muestra `NO HAY RESULTADOS`.
-- [ ] Pulsar una tarjeta abre `/juego/[id]`.
+- [x] `/` muestra 8 juegos.
+- [x] Buscar `ca` muestra CAÍDA y ROCAS, y ningún otro juego.
+- [x] El filtro `SHOOTER` muestra solo INVASORES y ROCAS.
+- [x] Una búsqueda sin coincidencias muestra `NO HAY RESULTADOS`.
+- [x] Pulsar una tarjeta abre `/juego/[id]`.
 
 **Detalle y 404**
 
-- [ ] `/juego/caida` muestra la ficha y 10 puntuaciones ordenadas de mayor a menor.
-- [ ] `JUGAR AHORA` abre `/juego/caida/jugar`.
-- [ ] `/juego/xyz`, `/juego/xyz/jugar` y `/no-existe` muestran la 404 temática.
+- [x] `/juego/caida` muestra la ficha y 10 puntuaciones ordenadas de mayor a menor.
+- [x] `JUGAR AHORA` abre `/juego/caida/jugar`.
+- [x] `/juego/xyz`, `/juego/xyz/jugar` y `/no-existe` muestran la 404 temática.
 
 **Reproductor**
 
-- [ ] La puntuación sube sola, `PAUSA` la detiene y `REANUDAR` la continúa.
-- [ ] El nivel mostrado es siempre `floor(score / 2500) + 1`.
-- [ ] `FIN` detiene la puntuación y abre el modal con la puntuación final.
-- [ ] `GUARDAR PUNTUACIÓN` añade una entrada a `av_scores` y muestra `PUNTUACIÓN GUARDADA`.
-- [ ] `JUGAR DE NUEVO` cierra el modal y empieza con puntuación 0 y nivel 01.
-- [ ] Sin sesión, el jugador es `INVITADO`; con sesión, es el nombre del usuario.
+- [x] La puntuación sube sola, `PAUSA` la detiene y `REANUDAR` la continúa.
+- [x] El nivel mostrado es siempre `floor(score / 2500) + 1`.
+- [x] `FIN` detiene la puntuación y abre el modal con la puntuación final.
+- [x] `GUARDAR PUNTUACIÓN` añade una entrada a `av_scores` y muestra `PUNTUACIÓN GUARDADA`.
+- [x] `JUGAR DE NUEVO` cierra el modal y empieza con puntuación 0 y nivel 01.
+- [x] Sin sesión, el jugador es `INVITADO`; con sesión, es el nombre del usuario.
 
 **Acceso y salón**
 
-- [ ] Entrar con `px_kai` lleva a `/` y muestra `PX_KAI` en la navegación.
-- [ ] Al recargar, la sesión se conserva.
-- [ ] Pulsar el nombre en la navegación cierra la sesión y borra `av_user`.
-- [ ] `JUGAR COMO INVITADO` lleva a `/` sin sesión.
-- [ ] La pestaña `CREAR CUENTA` añade el campo de correo.
-- [ ] Cada pestaña de `/salon` muestra su podio y 12 filas.
-- [ ] La fila `TU MEJOR MARCA` aparece solo con sesión.
+- [x] Entrar con `px_kai` lleva a `/` y muestra `PX_KAI` en la navegación.
+- [x] Al recargar, la sesión se conserva.
+- [x] Pulsar el nombre en la navegación cierra la sesión y borra `av_user`.
+- [x] `JUGAR COMO INVITADO` lleva a `/` sin sesión.
+- [x] La pestaña `CREAR CUENTA` añade el campo de correo.
+- [x] Cada pestaña de `/salon` muestra su podio y 12 filas.
+- [x] La fila `TU MEJOR MARCA` aparece solo con sesión.
 
 ## Decisiones
 
@@ -176,5 +176,6 @@ Reglas para todos los pasos:
 - Backend, cuentas reales o acceso social.
 - Puntuaciones guardadas visibles en las clasificaciones.
 - Créditos funcionales.
+- Aviso cuando no se puede guardar la sesión: `signIn` (`app/data/storage.ts`) ignora el fallo de `localStorage` y el usuario entra como invitado sin saberlo. `saveScore` sí lo informa.
 
 Cada una de esas cosas, si llega, irá en su propio spec.

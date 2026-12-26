@@ -49,7 +49,7 @@ function subscribe(listener: () => void) {
 // useSyncExternalStore needs the same reference while the name is unchanged.
 let cachedUser: User | null = null;
 
-export function readUser(): User | null {
+function readUser(): User | null {
   const value = readJson(USER_KEY) as Partial<User> | null;
   const name = typeof value?.name === "string" ? value.name : "";
   if (!name) cachedUser = null;
@@ -72,7 +72,7 @@ export function signOut() {
   emitChange();
 }
 
-export function readScores(): SavedScore[] {
+function readScores(): SavedScore[] {
   const value = readJson(SCORES_KEY);
   return Array.isArray(value) ? (value as SavedScore[]) : [];
 }

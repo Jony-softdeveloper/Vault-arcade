@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { TOP_CLASSES } from "@/app/components/rankClasses";
 import { GAMES, getGame } from "@/app/data/games";
-import { seededScores } from "@/app/data/scores";
-
-const TOP_CLASSES = [" top1", " top2", " top3"];
+import { detailScores } from "@/app/data/scores";
 
 export function generateStaticParams() {
   return GAMES.map((game) => ({ id: game.id }));
@@ -40,7 +39,7 @@ async function GameDetail({ params }: Pick<PageProps<"/juego/[id]">, "params">) 
   const game = getGame(id);
   if (!game) notFound();
 
-  const scores = seededScores(id.length * 17 + 3, 10);
+  const scores = detailScores(game.id);
 
   return (
     <div className="av-detail fade-in">

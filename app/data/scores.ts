@@ -33,3 +33,12 @@ export function seededScores(seed: number, count = 12): ScoreRow[] {
     .sort((a, b) => b.score - a.score)
     .map((row, i) => ({ ...row, rank: i + 1 }));
 }
+
+// Seeds and row counts come from the prototype.
+export function detailScores(gameId: string): ScoreRow[] {
+  return seededScores(gameId.length * 17 + 3, 10);
+}
+
+export function hallScores(gameId: string): ScoreRow[] {
+  return seededScores(gameId.length * 23 + 7, 12);
+}
