@@ -46,7 +46,7 @@ export default function GameOverModal({ gameId, score, name, onNameChange, onRes
         )}
         <div className="actions">
           <button className="btn" onClick={onRestart}>JUGAR DE NUEVO</button>
-          <Link href="/" className="btn magenta">VOLVER AL VAULT</Link>
+          <Link href="/gallery" className="btn magenta">VOLVER AL VAULT</Link>
         </div>
       </div>
     </div>

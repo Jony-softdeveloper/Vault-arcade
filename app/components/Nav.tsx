@@ -10,7 +10,8 @@ function NavBar({ pathname }: { pathname: string | null }) {
   const user = useUser();
   const close = () => setOpen(false);
 
-  const inLibrary = pathname === "/" || Boolean(pathname?.startsWith("/juego/"));
+  const inLibrary = pathname === "/gallery" || Boolean(pathname?.startsWith("/juego/"));
+  const homeClass = pathname === "/" ? "active" : "";
   const libraryClass = inLibrary ? "active" : "";
   const hallClass = pathname === "/salon" ? "active" : "";
   const authClass = pathname === "/acceso" ? "active" : "";
@@ -25,8 +26,11 @@ function NavBar({ pathname }: { pathname: string | null }) {
           </div>
         </Link>
         <div className="links">
-          <Link href="/" className={libraryClass}>Biblioteca</Link>
+          <Link href="/" className={homeClass}>Inicio</Link>
+          <Link href="/gallery" className={libraryClass}>Biblioteca</Link>
           <Link href="/salon" className={hallClass}>Salón de la Fama</Link>
+          {/* No href on purpose: the About page belongs to a future spec */}
+          <a>Acerca de</a>
         </div>
         <div className="spacer" />
         <div className="coin-counter">
@@ -44,8 +48,10 @@ function NavBar({ pathname }: { pathname: string | null }) {
       <div className={"av-mobile-backdrop" + (open ? " open" : "")} onClick={close} />
       <aside className={"av-mobile-panel" + (open ? " open" : "")} inert={!open}>
         <div className="pixel neon-cyan" style={{ fontSize: 11, marginBottom: 16 }}>MENÚ</div>
-        <Link href="/" className={libraryClass} onClick={close}>Biblioteca</Link>
+        <Link href="/" className={homeClass} onClick={close}>Inicio</Link>
+        <Link href="/gallery" className={libraryClass} onClick={close}>Biblioteca</Link>
         <Link href="/salon" className={hallClass} onClick={close}>Salón de la Fama</Link>
+        <a>Acerca de</a>
         <Link href="/acceso" className={authClass} onClick={close}>
           {user ? "Cuenta" : "Iniciar Sesión"}
         </Link>
