@@ -197,7 +197,9 @@
   .av-nav .hamburger { display: none; }
 
   @media (max-width: 840px) {
-    .av-nav { padding: 12px 16px; }
+    /* Tighter spacing so the hamburger fits on narrow phones */
+    .av-nav { padding: 12px 16px; gap: 12px; }
+    .av-nav .auth-btn { margin-left: 0; }
     .av-nav .links { display: none; }
     .av-nav .coin-counter { display: none; }
     .av-nav .hamburger { display: inline-flex; }

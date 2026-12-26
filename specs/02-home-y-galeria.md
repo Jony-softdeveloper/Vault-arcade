@@ -1,6 +1,6 @@
 # SPEC 02 — Home en la raíz y biblioteca en `/gallery`
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-26
 > **Objetivo:** Mostrar en `/` la Home del prototipo `references/templates/home-about/home-about/` y mover la biblioteca actual a `/gallery`.
@@ -66,21 +66,21 @@ Reglas para todos los pasos:
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` termina sin errores.
-- [ ] `npx tsc --noEmit` termina sin errores.
-- [ ] `npx eslint --ignore-pattern 'references/**'` termina sin errores.
-- [ ] `/` y `/gallery` no muestran errores en la consola, con y sin sesión.
-- [ ] `/` muestra el hero y las secciones 01 a 04 más la llamada final, en el orden del prototipo.
-- [ ] A 1280 px y a 375 px, la Home tiene los mismos textos, bloques y orden que el prototipo, sin scroll horizontal.
-- [ ] Al hacer scroll aparecen todas las secciones; también tras navegar a otra ruta y volver a `/`.
-- [ ] `/` muestra 6 tarjetas de juego y pulsar una abre `/juego/[id]`.
-- [ ] Cada botón de la Home lleva al destino de la tabla de enlaces.
-- [ ] `/gallery` muestra 8 juegos, y la búsqueda y el filtro funcionan como antes.
-- [ ] `Inicio` está activo solo en `/`.
-- [ ] `Biblioteca` está activa en `/gallery`, `/juego/[id]` y `/juego/[id]/jugar`.
-- [ ] Pulsar `Acerca de` no cambia la URL ni el contenido, en escritorio y en móvil.
-- [ ] Los enlaces "volver" de detalle, fin de partida, salón y 404 abren `/gallery`.
-- [ ] Entrar o jugar como invitado en `/acceso` lleva a la Home.
+- [✅] `npm run build` termina sin errores.
+- [✅] `npx tsc --noEmit` termina sin errores.
+- [✅] `npx eslint --ignore-pattern 'references/**'` termina sin errores.
+- [✅] `/` y `/gallery` no muestran errores en la consola, con y sin sesión.
+- [✅] `/` muestra el hero y las secciones 01 a 04 más la llamada final, en el orden del prototipo.
+- [✅] A 1280 px y a 375 px, la Home tiene los mismos textos, bloques y orden que el prototipo, sin scroll horizontal.
+- [✅] Al hacer scroll aparecen todas las secciones; también tras navegar a otra ruta y volver a `/`.
+- [✅] `/` muestra 6 tarjetas de juego y pulsar una abre `/juego/[id]`.
+- [✅] Cada botón de la Home lleva al destino de la tabla de enlaces.
+- [✅] `/gallery` muestra 8 juegos, y la búsqueda y el filtro funcionan como antes.
+- [✅] `Inicio` está activo solo en `/`.
+- [✅] `Biblioteca` está activa en `/gallery`, `/juego/[id]` y `/juego/[id]/jugar`.
+- [✅] Pulsar `Acerca de` no cambia la URL ni el contenido, en escritorio y en móvil.
+- [✅] Los enlaces "volver" de detalle, fin de partida, salón y 404 abren `/gallery`.
+- [✅] Entrar o jugar como invitado en `/acceso` lleva a la Home.
 
 ## Decisiones
 
