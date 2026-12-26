@@ -10,7 +10,7 @@ export default function NotFound() {
       <p style={{ margin: "32px 0", color: "var(--ink-dim)" }}>
         Esta pantalla no existe en el Vault.
       </p>
-      <Link href="/" className="btn lg">VOLVER A LA BIBLIOTECA</Link>
+      <Link href="/gallery" className="btn lg">VOLVER A LA BIBLIOTECA</Link>
     </div>
   );
 }

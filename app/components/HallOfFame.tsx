@@ -52,7 +52,7 @@ export default function HallOfFame() {
       </ScoreTable>
 
       <div style={{ textAlign: "center", marginTop: 32 }}>
-        <Link href="/" className="btn lg">VOLVER A LA BIBLIOTECA</Link>
+        <Link href="/gallery" className="btn lg">VOLVER A LA BIBLIOTECA</Link>
       </div>
     </div>
   );
