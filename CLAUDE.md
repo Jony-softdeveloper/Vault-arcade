@@ -43,3 +43,6 @@ Referencia de diseño y comportamiento; no es código de la app. Es React 18 + B
 - `data.jsx`: catálogo mock (`GAMES`, `CATS`) y puntuaciones generadas con `seededScores`.
 - `reproductor.jsx`: partida simulada (puntuación aleatoria), sin lógica de juego real.
 - `styles.css`: tema visual neón/CRT (variables CSS, fuentes Press Start 2P y JetBrains Mono).
+
+## Tests
+Usa la carpeta de .playwright-snapshoots, dentro del directorio, apra gaurdar las imagenes tomadas por playwright mcp.
