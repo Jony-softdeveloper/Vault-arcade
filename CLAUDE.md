@@ -28,7 +28,30 @@ Usa siempre /frontend-design para crear UI.
 
 ## Arquitectura
 
-`app/` (App Router) sigue siendo la plantilla de Create Next App. El producto real está por construir a partir del prototipo en `references/templates/`.
+El MVP visual (SPEC 01) y la Home (SPEC 02) ya están implementados, con datos mock y sin juegos reales. Specs en `specs/`.
+
+| Ruta | Pantalla |
+| --- | --- |
+| `/` | Home |
+| `/gallery` | Biblioteca |
+| `/juego/[id]` | Detalle |
+| `/juego/[id]/jugar` | Reproductor (partida simulada) |
+| `/acceso` | Acceso (sesión simulada) |
+| `/salon` | Salón de la Fama |
+
+- `app/components/`: componentes de UI. `RevealRoot.tsx` gestiona las animaciones de aparición al hacer scroll.
+- `app/data/`: datos mock (`games.ts`, `home.ts`, `scores.ts`) y `storage.ts`, único acceso a `localStorage` (`av_user`, `av_scores`).
+- `app/globals.css`: tema y estilos.
+- Con `cacheComponents` las rutas ocultas siguen vivas: reiniciar estado y observers al volver a mostrarlas.
+
+### Supabase
+
+- Servidor MCP configurado en `.mcp.json`. Dependencias: `@supabase/ssr` y `@supabase/supabase-js`.
+- `app/lib/supabase/client.ts`: crea cliente para navegador (`createBrowserClient`). Se usa en Client Components (`"use client"`): formularios, login, realtime.
+- `app/lib/supabase/server.ts`: crea cliente de servidor que lee/escribe la sesión en cookies (`await createClient()`). Se usa en Server Components, Server Actions y Route Handlers. Con `cacheComponents`, lo que lo use debe ir dentro de `<Suspense>`.
+- `proxy.ts` (raíz) llama a `app/lib/supabase/proxy.ts`, que refresca la sesión en cada petición. No redirige ni protege rutas.
+- Aún sin tablas en uso ni Auth real: la app sigue con datos mock y sesión simulada.
+- Variables de entorno en `.env.local` (raíz); plantilla: `.env.template`. Los `.env*` reales están ignorados por git.
 
 ### Configuración no estándar (`next.config.ts`)
 
@@ -43,6 +66,11 @@ Referencia de diseño y comportamiento; no es código de la app. Es React 18 + B
 - `data.jsx`: catálogo mock (`GAMES`, `CATS`) y puntuaciones generadas con `seededScores`.
 - `reproductor.jsx`: partida simulada (puntuación aleatoria), sin lógica de juego real.
 - `styles.css`: tema visual neón/CRT (variables CSS, fuentes Press Start 2P y JetBrains Mono).
+- `home-about/home-about/`: prototipo de la Home y de "Acerca de" (esta última sin implementar).
+
+### Juegos de referencia (`references/started-games/`)
+
+Juegos previos en JavaScript plano (`arkanoid`, `asteroids`, `tetris`), como referencia; aún no integrados en la app.
 
 ## Tests
-Usa la carpeta de .playwright-snapshoots, dentro del directorio, apra gaurdar las imagenes tomadas por playwright mcp.
+Usa la carpeta `.playwright-snapshoots`, dentro del directorio, para guardar las imagenes tomadas por playwright mcp.
