@@ -1,0 +1,337 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  user-select: none;
+}
+
+.wrapper {
+  position: relative;
+}
+
+.game-container {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+#board {
+  display: block;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: var(--board-shadow);
+}
+
+/* ---- Skins ---- */
+body {
+  --page-bg: #0f0f17;
+  --surface: #1a1a25;
+  --border: #2a2a3a;
+  --text: #e0e0e0;
+  --muted: #999;
+  --label: #555570;
+  --accent: #7aa2f7;
+  --title: #e57373;
+  --key-bg: #22223a;
+  --key-border: #3a3a5a;
+  --overlay-bg: rgba(10, 10, 20, 0.85);
+  --board-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+body[data-skin='neon'] {
+  --page-bg: #000;
+  --surface: #000;
+  --border: #00f0ff;
+  --label: #ff2bd6;
+  --accent: #00f0ff;
+  --title: #ff2bd6;
+  --key-bg: #000;
+  --key-border: #00f0ff;
+  --overlay-bg: rgba(0, 0, 0, 0.8);
+  --board-shadow: 0 0 24px rgba(0, 240, 255, 0.5);
+}
+
+body[data-skin='neon'] .value,
+body[data-skin='neon'] #overlay-title {
+  text-shadow: 0 0 10px currentColor;
+}
+
+body[data-skin='pastel'] {
+  --page-bg: #fbeff5;
+  --surface: #fffafd;
+  --border: #e6d3e8;
+  --text: #5b4b66;
+  --muted: #7d6c88;
+  --label: #a58bb0;
+  --accent: #8f6fc4;
+  --title: #d9668f;
+  --key-bg: #fff;
+  --key-border: #e6d3e8;
+  --overlay-bg: rgba(251, 239, 245, 0.82);
+  --board-shadow: 0 8px 30px rgba(143, 111, 196, 0.2);
+}
+
+body[data-skin='pastel'] #board,
+body[data-skin='pastel'] #hold-canvas,
+body[data-skin='pastel'] #next-canvas {
+  border-radius: 12px;
+}
+
+body[data-skin='pixel'] {
+  --page-bg: #181830;
+  --surface: #101020;
+  --border: #f8f8f8;
+  --label: #8888b8;
+  --accent: #f8c030;
+  --title: #f8c030;
+  --board-shadow: 6px 6px 0 #000;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+body[data-skin='pixel'] #board,
+body[data-skin='pixel'] #hold-canvas,
+body[data-skin='pixel'] #next-canvas,
+body[data-skin='pixel'] #skin-select,
+body[data-skin='pixel'] .overlay-box button {
+  border-radius: 0;
+}
+
+#skin-select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ---- Panel lateral ---- */
+.panel {
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 4px;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--label);
+  font-weight: 600;
+}
+
+.value {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+#hold-canvas,
+#next-canvas {
+  display: block;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 4px;
+}
+
+/* ---- Controles ---- */
+.controls ul,
+#menu-controls {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.controls li,
+#menu-controls li {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+kbd {
+  background: var(--key-bg);
+  border: 1px solid var(--key-border);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---- Overlay ---- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(4px);
+  border-radius: 4px;
+}
+
+.overlay-box {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+#overlay-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--title);
+}
+
+#overlay-score {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.overlay-box button {
+  min-width: 180px;
+  background: var(--accent);
+  color: var(--page-bg);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 28px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: filter 0.15s;
+}
+
+.overlay-box button:hover {
+  filter: brightness(1.15);
+}
+
+/* ---- Records ---- */
+#record-banner {
+  color: #ffd54f;
+  font-weight: 700;
+}
+
+#name-form {
+  display: flex;
+  gap: 8px;
+}
+
+#player-name {
+  width: 160px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--key-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+#name-form button,
+#reset-records-btn {
+  background: var(--key-bg);
+  color: var(--muted);
+  border: 1px solid var(--key-border);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#records {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+#records table {
+  width: 320px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#records th {
+  font-size: 10px;
+  color: var(--label);
+}
+
+#records th,
+#records td {
+  padding: 4px 6px;
+}
+
+#records tr.highlight {
+  background: rgba(255, 213, 79, 0.18);
+  color: #ffd54f;
+  font-weight: 700;
+}
+
+/* Yellow is unreadable on the light skin */
+body[data-skin='pastel'] #record-banner,
+body[data-skin='pastel'] #records tr.highlight {
+  color: var(--title);
+}
+
+.best-stats {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---- Pause menu ---- */
+.pause-options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.start-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#start-level {
+  background: var(--key-bg);
+  color: var(--text);
+  border: 1px solid var(--key-border);
+  border-radius: 4px;
+  padding: 4px 12px;
+}
