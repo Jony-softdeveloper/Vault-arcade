@@ -3,6 +3,8 @@ import { useSyncExternalStore } from "react";
 const USER_KEY = "av_user";
 const SCORES_KEY = "av_scores";
 
+export const GUEST_NAME = "INVITADO";
+
 export type User = { name: string }; // uppercase, max 10 characters
 
 export type SavedScore = {

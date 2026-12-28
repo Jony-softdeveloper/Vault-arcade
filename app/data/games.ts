@@ -10,6 +10,7 @@ export type Game = {
   color: "cyan" | "magenta" | "green" | "yellow";
   best: number;
   plays: string;
+  keyboardOnly?: boolean; // no touch controls yet
 };
 
 export const GAMES: Game[] = [
@@ -100,6 +101,18 @@ export const GAMES: Game[] = [
     color: "cyan",
     best: 24,
     plays: "4.2K",
+  },
+  {
+    id: "asteroides",
+    title: "ASTEROIDES",
+    short: "Sobrevive al campo de rocas y detona la nova.",
+    long: "Gira, propúlsate y dispara para partir asteroides cada vez más rápidos. Recoge el disparo triple y guarda la bomba nova para el peor momento. Flechas: girar y avanzar. Espacio: disparar. B: nova.",
+    cat: "SHOOTER",
+    cover: "cover-asteroids",
+    color: "green",
+    best: 32500,
+    plays: "0.8K",
+    keyboardOnly: true,
   },
 ];
 
