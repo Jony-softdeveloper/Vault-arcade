@@ -15,8 +15,11 @@ import {
   type Keys,
   type PowerUpType,
 } from "./entities";
+import { drawGameOver, drawHud, drawNovaRing } from "./hud";
 
 export type GameStats = { score: number; lives: number; level: number };
+
+export const STARTING_LIVES = 3;
 
 export type GameCallbacks = {
   onStats: (stats: GameStats) => void; // only when a value changes
@@ -32,6 +35,8 @@ export type GameHandle = {
 };
 
 const NOVA_FLASH_TIME = 0.4;
+const RESPAWN_DELAY = 2; // seconds without a ship after losing a life
+const SHIP_HIT_TOLERANCE = 0.82; // forgives grazing the asteroid's irregular edge
 const GAME_OVER_DELAY = 1.5; // seconds the canvas shows GAME OVER before reporting
 const GAME_KEYS = ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 
@@ -54,7 +59,7 @@ export function createAsteroidsGame(
   let activePowerups: Partial<Record<PowerUpType, number>> = {}; // remaining seconds
   let lastDropLevel: Partial<Record<PowerUpType, number>> = {};
   let score = 0;
-  let lives = 3;
+  let lives = STARTING_LIVES;
   let level = 1;
   let state: "playing" | "dead" | "gameover" = "playing";
   let deadTimer = 0;
@@ -122,7 +127,7 @@ export function createAsteroidsGame(
     asteroids = [];
     particles = [];
     score = 0;
-    lives = 3;
+    lives = STARTING_LIVES;
     level = 1;
     state = "playing";
     resetPowerups();
@@ -160,7 +165,7 @@ export function createAsteroidsGame(
       state = "gameover";
     } else {
       state = "dead";
-      deadTimer = 2;
+      deadTimer = RESPAWN_DELAY;
     }
   }
 
@@ -224,43 +229,24 @@ export function createAsteroidsGame(
     particles = particles.filter((p) => !p.dead);
   }
 
-  function update(dt: number) {
-    if (novaFlash > 0) novaFlash -= dt;
-
-    if (state === "gameover") {
-      updateParticles(dt);
-      gameOverTimer += dt;
-      if (gameOverTimer >= GAME_OVER_DELAY) reportGameOver();
-      return;
-    }
-
-    if (state === "dead") {
-      deadTimer -= dt;
-      pressed("KeyB");
-      updateParticles(dt);
-      asteroids.forEach((a) => a.update(dt));
-      if (deadTimer <= 0) {
-        state = "playing";
-        ship.reset();
-      }
-      return;
-    }
-
-    if (pressed("KeyB")) detonateNova();
-
-    if (pressed("Space")) {
-      bullets.push(...ship.tryShoot((activePowerups.triple ?? 0) > 0));
-    }
-
-    ship.update(dt, keys);
-    bullets.forEach((b) => b.update(dt));
-    asteroids.forEach((a) => a.update(dt));
+  function updateGameOver(dt: number) {
     updateParticles(dt);
+    gameOverTimer += dt;
+    if (gameOverTimer >= GAME_OVER_DELAY) reportGameOver();
+  }
 
-    bullets = bullets.filter((b) => !b.dead);
-    updatePowerups(dt);
+  function updateRespawn(dt: number) {
+    deadTimer -= dt;
+    pressed("KeyB"); // discard: no detonating without a ship
+    updateParticles(dt);
+    asteroids.forEach((a) => a.update(dt));
+    if (deadTimer <= 0) {
+      state = "playing";
+      ship.reset();
+    }
+  }
 
-    // Bullet vs asteroid
+  function resolveBulletHits() {
     const newAsteroids: Asteroid[] = [];
     for (const b of bullets) {
       for (const a of asteroids) {
@@ -276,97 +262,44 @@ export function createAsteroidsGame(
     }
     asteroids = asteroids.filter((a) => !a.dead).concat(newAsteroids);
     bullets = bullets.filter((b) => !b.dead);
+  }
 
-    // Ship vs asteroid
-    if (ship.invincible <= 0) {
-      for (const a of asteroids) {
-        if (dist(ship, a) < ship.radius + a.radius * 0.82) {
-          killShip();
-          break;
-        }
-      }
+  function checkShipCollision() {
+    if (ship.invincible > 0) return;
+    const hit = asteroids.some((a) => dist(ship, a) < ship.radius + a.radius * SHIP_HIT_TOLERANCE);
+    if (hit) killShip();
+  }
+
+  function updatePlaying(dt: number) {
+    if (pressed("KeyB")) detonateNova();
+
+    if (pressed("Space")) {
+      bullets.push(...ship.tryShoot((activePowerups.triple ?? 0) > 0));
     }
 
-    // Level cleared
+    ship.update(dt, keys);
+    bullets.forEach((b) => b.update(dt));
+    asteroids.forEach((a) => a.update(dt));
+    updateParticles(dt);
+
+    bullets = bullets.filter((b) => !b.dead);
+    updatePowerups(dt);
+
+    resolveBulletHits();
+    checkShipCollision();
+
     if (asteroids.length === 0) nextLevel();
   }
 
+  function update(dt: number) {
+    if (novaFlash > 0) novaFlash -= dt;
+
+    if (state === "gameover") updateGameOver(dt);
+    else if (state === "dead") updateRespawn(dt);
+    else updatePlaying(dt);
+  }
+
   // ── Draw ───────────────────────────────────────────────────────────────────
-  function drawLifeIcon(x: number, y: number) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-Math.PI / 2);
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 1.2;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(9, 0);
-    ctx.lineTo(-6, -5);
-    ctx.lineTo(-3, 0);
-    ctx.lineTo(-6, 5);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawPowerupTimers() {
-    const BAR_W = 120;
-    let y = 46;
-    ctx.textAlign = "center";
-    for (const type of Object.keys(activePowerups) as PowerUpType[]) {
-      const remaining = activePowerups[type]!;
-      const { label, color, duration = remaining } = POWERUP_TYPES[type];
-      ctx.fillStyle = color;
-      ctx.fillText(`${label} ${remaining.toFixed(1)}s`, W / 2, y);
-      ctx.fillRect((W - BAR_W) / 2, y + 6, BAR_W * (remaining / duration), 4);
-      y += 28;
-    }
-  }
-
-  function drawHUD() {
-    ctx.fillStyle = "#fff";
-    ctx.font = "15px monospace";
-
-    ctx.textAlign = "left";
-    ctx.fillText(`SCORE  ${score}`, 14, 26);
-
-    ctx.textAlign = "center";
-    ctx.fillText(`NIVEL ${level}`, W / 2, 26);
-
-    for (let i = 0; i < lives; i++) drawLifeIcon(W - 16 - i * 22, 18);
-
-    if (novaBombs > 0) {
-      ctx.textAlign = "left";
-      ctx.fillStyle = POWERUP_TYPES.nova.color;
-      ctx.fillText(`${POWERUP_TYPES.nova.label} [B]`, 14, 46);
-    }
-
-    drawPowerupTimers();
-  }
-
-  function drawNovaFlash() {
-    if (novaFlash <= 0) return;
-    const t = 1 - novaFlash / NOVA_FLASH_TIME;
-    ctx.save();
-    ctx.globalAlpha = 1 - t;
-    ctx.strokeStyle = POWERUP_TYPES.nova.color;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(novaX, novaY, t * Math.hypot(W, H), 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawGameOver() {
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 46px monospace";
-    ctx.fillText("GAME OVER", W / 2, H / 2 - 18);
-    ctx.font = "18px monospace";
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    ctx.fillText(`PUNTAJE: ${score}`, W / 2, H / 2 + 22);
-  }
-
   function draw() {
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
@@ -376,11 +309,11 @@ export function createAsteroidsGame(
     bullets.forEach((b) => b.draw(ctx));
     powerups.forEach((p) => p.draw(ctx));
     ship.draw(ctx);
-    drawNovaFlash();
+    if (novaFlash > 0) drawNovaRing(ctx, novaX, novaY, 1 - novaFlash / NOVA_FLASH_TIME);
 
-    drawHUD();
+    drawHud(ctx, { score, lives, level, novaBombs, activePowerups });
 
-    if (state === "gameover") drawGameOver();
+    if (state === "gameover") drawGameOver(ctx, score);
   }
 
   // ── React bridge ───────────────────────────────────────────────────────────

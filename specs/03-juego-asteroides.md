@@ -1,6 +1,6 @@
 # SPEC 03 — Juego ASTEROIDES jugable
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-28
 > **Objetivo:** Integrar `references/started-games/asteroids/` en Arcade Vault como juego nuevo y jugable, `ASTEROIDES`.
@@ -102,25 +102,25 @@ Reglas para todos los pasos:
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` termina sin errores.
-- [ ] `npx tsc --noEmit` termina sin errores.
-- [ ] `npx eslint --ignore-pattern 'references/**'` termina sin errores.
-- [ ] `/gallery` muestra 9 juegos y el filtro `SHOOTER` incluye `ASTEROIDES`.
-- [ ] `/salon` tiene la pestaña `ASTEROIDES`.
-- [ ] `/juego/asteroides/jugar` muestra el juego sin errores en la consola.
-- [ ] Las flechas mueven la nave, `Espacio` dispara y la página no hace scroll.
-- [ ] Destruir un asteroide grande, mediano o pequeño suma 20, 50 o 100 puntos.
-- [ ] Puntuación, vidas y nivel de la barra coinciden siempre con los del canvas.
-- [ ] `TRIPLE` dispara 3 balas durante 7 s y `B` detona la `NOVA` recogida.
-- [ ] `PAUSA` congela el juego y `REANUDAR` lo continúa desde el mismo estado.
-- [ ] `FIN` abre el modal con la puntuación actual.
-- [ ] Al perder las 3 vidas se ve `GAME OVER` y después se abre el modal.
-- [ ] Con el modal abierto, `Espacio` escribe en el campo y no reinicia la partida.
-- [ ] `GUARDAR PUNTUACIÓN` añade a `av_scores` una entrada con `game: "asteroides"`.
-- [ ] `JUGAR DE NUEVO` empieza con 0 puntos, 3 vidas y nivel 01.
-- [ ] Tras `SALIR` y volver, hay una sola partida nueva y la nave no va al doble de velocidad.
-- [ ] A 375 px el canvas cabe sin scroll horizontal y se ve `REQUIERE TECLADO`.
-- [ ] `/juego/rocas/jugar` sigue con la partida simulada.
+- [✅] `npm run build` termina sin errores.
+- [✅] `npx tsc --noEmit` termina sin errores.
+- [✅] `npx eslint --ignore-pattern 'references/**'` termina sin errores.
+- [✅] `/gallery` muestra 9 juegos y el filtro `SHOOTER` incluye `ASTEROIDES`.
+- [✅] `/salon` tiene la pestaña `ASTEROIDES`.
+- [✅] `/juego/asteroides/jugar` muestra el juego sin errores en la consola.
+- [✅] Las flechas mueven la nave, `Espacio` dispara y la página no hace scroll.
+- [✅] Destruir un asteroide grande, mediano o pequeño suma 20, 50 o 100 puntos.
+- [✅] Puntuación, vidas y nivel de la barra coinciden siempre con los del canvas.
+- [✅] `TRIPLE` dispara 3 balas durante 7 s y `B` detona la `NOVA` recogida.
+- [✅] `PAUSA` congela el juego y `REANUDAR` lo continúa desde el mismo estado.
+- [✅] `FIN` abre el modal con la puntuación actual.
+- [✅] Al perder las 3 vidas se ve `GAME OVER` y después se abre el modal.
+- [✅] Con el modal abierto, `Espacio` escribe en el campo y no reinicia la partida.
+- [✅] `GUARDAR PUNTUACIÓN` añade a `av_scores` una entrada con `game: "asteroides"`.
+- [✅] `JUGAR DE NUEVO` empieza con 0 puntos, 3 vidas y nivel 01.
+- [✅] Tras `SALIR` y volver, hay una sola partida nueva y la nave no va al doble de velocidad.
+- [✅] A 375 px el canvas cabe sin scroll horizontal y se ve `REQUIERE TECLADO`.
+- [✅] `/juego/rocas/jugar` sigue con la partida simulada.
 
 ## Decisiones
 

@@ -677,6 +677,20 @@
   }
   /* real games: the canvas keeps its own resolution and scales with the screen */
   .game-canvas { display: block; width: 100%; height: 100%; }
+  /* shown only on touch devices: there are no touch controls yet */
+  .keyboard-notice { display: none; }
+  @media (pointer: coarse) {
+    .keyboard-notice {
+      display: block;
+      margin: 0 0 16px;
+      padding: 12px;
+      border: 1px dashed var(--yellow);
+      font-family: var(--pixel);
+      font-size: 10px;
+      text-align: center;
+      color: var(--yellow);
+    }
+  }
   .crt-content {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center;

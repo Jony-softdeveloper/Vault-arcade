@@ -2,13 +2,13 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Game } from "@/app/data/games";
-import { useUser } from "@/app/data/storage";
-import { createAsteroidsGame, type GameHandle, type GameStats } from "@/app/games/asteroids/game";
+import { GUEST_NAME, useUser } from "@/app/data/storage";
+import { createAsteroidsGame, STARTING_LIVES, type GameHandle, type GameStats } from "@/app/games/asteroids/game";
 import CrtScreen from "./CrtScreen";
 import GameOverModal from "./GameOverModal";
 import PlayerHud from "./PlayerHud";
 
-const INITIAL_STATS: GameStats = { score: 0, lives: 3, level: 1 };
+const INITIAL_STATS: GameStats = { score: 0, lives: STARTING_LIVES, level: 1 };
 
 export default function AsteroidsPlayer({ game }: { game: Game }) {
   const user = useUser();
@@ -19,7 +19,7 @@ export default function AsteroidsPlayer({ game }: { game: Game }) {
   const [finalScore, setFinalScore] = useState<number | null>(null); // set once the run is over
   const [typedName, setTypedName] = useState<string | null>(null);
 
-  const name = typedName ?? user?.name ?? "INVITADO";
+  const name = typedName ?? user?.name ?? GUEST_NAME;
 
   // Also runs again each time cacheComponents shows the route: a new run every visit.
   useEffect(() => {
@@ -78,6 +78,8 @@ export default function AsteroidsPlayer({ game }: { game: Game }) {
         onTogglePause={togglePause}
         onEnd={end}
       />
+
+      {game.keyboardOnly && <p className="keyboard-notice">REQUIERE TECLADO</p>}
 
       <CrtScreen title={game.title} paused={paused}>
         <canvas

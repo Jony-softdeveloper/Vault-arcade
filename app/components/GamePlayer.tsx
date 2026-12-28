@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import type { Game } from "@/app/data/games";
-import { useUser } from "@/app/data/storage";
+import { GUEST_NAME, useUser } from "@/app/data/storage";
 import CrtScreen from "./CrtScreen";
 import GameOverModal from "./GameOverModal";
 import PlayerHud from "./PlayerHud";
@@ -18,7 +18,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
 
-  const name = typedName ?? user?.name ?? "INVITADO";
+  const name = typedName ?? user?.name ?? GUEST_NAME;
   const level = Math.floor(score / POINTS_PER_LEVEL) + 1;
 
   useEffect(() => {

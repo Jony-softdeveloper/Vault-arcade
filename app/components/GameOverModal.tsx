@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { saveScore } from "@/app/data/storage";
+import { GUEST_NAME, saveScore } from "@/app/data/storage";
 
 type Props = {
   gameId: string;
@@ -16,7 +16,7 @@ export default function GameOverModal({ gameId, score, name, onNameChange, onRes
   const [status, setStatus] = useState<"idle" | "saved" | "failed">("idle");
 
   const save = () => {
-    const ok = saveScore({ game: gameId, score, name: name || "INVITADO" });
+    const ok = saveScore({ game: gameId, score, name: name || GUEST_NAME });
     setStatus(ok ? "saved" : "failed");
   };
 
