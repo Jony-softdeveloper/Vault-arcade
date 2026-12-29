@@ -16,6 +16,9 @@ export type SavedScore = {
   pending?: boolean; // waiting to be uploaded
 };
 
+export type NewScore = Pick<SavedScore, "game" | "name" | "score">;
+export type UploadableScore = NewScore & { id: string };
+
 // localStorage may be unavailable (server, blocked storage) or hold bad JSON.
 function readJson(key: string): unknown {
   try {
@@ -62,7 +65,8 @@ function readUser(): User | null {
 }
 
 export function signIn(name: string) {
-  const user: User = { name: (name || "PLAYER1").toUpperCase().slice(0, 10) };
+  // Trimmed like the names of the saved scores, so both can be matched
+  const user: User = { name: name.trim().toUpperCase().slice(0, 10).trim() || "PLAYER1" };
   writeJson(USER_KEY, user);
   emitChange();
 }
@@ -92,13 +96,21 @@ export function localScores(gameId: string): SavedScore[] {
     .sort((a, b) => b.score - a.score || a.at - b.at);
 }
 
-export function pendingScores(): (SavedScore & { id: string })[] {
+export function pendingScores(): (SavedScore & UploadableScore)[] {
   return readScores().filter(
-    (entry): entry is SavedScore & { id: string } => Boolean(entry.pending && entry.id),
+    (entry): entry is SavedScore & UploadableScore => Boolean(entry.pending && entry.id),
   );
 }
 
-// Marks an entry as no longer waiting: it was uploaded or rejected for good.
+// Removes an entry the server will never accept, so it doesn't show offline
+export function discardScore(id: string) {
+  writeJson(
+    SCORES_KEY,
+    readScores().filter((entry) => entry.id !== id),
+  );
+}
+
+// Marks an uploaded entry as no longer waiting
 export function clearPending(id: string) {
   writeJson(
     SCORES_KEY,

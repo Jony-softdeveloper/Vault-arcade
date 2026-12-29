@@ -104,7 +104,7 @@ Se considera sin conexión cualquier consulta a Supabase que falle. Una respuest
 - Juego jugable: se guarda en `av_scores` con `id` y `pending: true`, y se intenta subir.
 - Subida correcta o `id` duplicado: se quita `pending`.
 - Error de red: sigue `pending`. El modal indica `Guardada en este equipo. Se subirá al recuperar la conexión.`
-- Rechazo por constraint o RLS: se quita `pending` y el modal muestra error.
+- Rechazo por constraint o RLS: se borra la entrada de `av_scores` y el modal muestra error.
 - Los pendientes se reintentan al cargar la app y con el evento `online`.
 - Juego no jugable: se guarda solo en `av_scores`, como ahora.
 

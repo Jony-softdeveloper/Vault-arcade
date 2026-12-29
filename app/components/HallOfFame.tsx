@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { formatRank, formatScore } from "@/app/data/format";
 import type { Game } from "@/app/data/games";
-import { fetchOwnBest, fetchTop, type Ranking } from "@/app/data/leaderboard";
-import type { ScoreRow } from "@/app/data/scores";
+import type { ScoreRow } from "@/app/data/leaderboard";
 import { useUser } from "@/app/data/storage";
 import { TOP_CLASSES } from "./rankClasses";
+import { OfflineNotice, RankingMessage } from "./RankingStatus";
+import { useOwnBest, useRanking } from "./useRanking";
 
 const ROW_DELAY_MS = 50;
 
@@ -26,9 +28,13 @@ export default function HallOfFame({ games }: { games: Game[] }) {
       </div>
 
       <div className="hall-tabs">
-        {games.map((g) => (
-          <button key={g.id} className={"chip" + (game?.id === g.id ? " active" : "")} onClick={() => setGameId(g.id)}>
-            {g.title}
+        {games.map((option) => (
+          <button
+            key={option.id}
+            className={"chip" + (game?.id === option.id ? " active" : "")}
+            onClick={() => setGameId(option.id)}
+          >
+            {option.title}
           </button>
         ))}
       </div>
@@ -42,41 +48,17 @@ export default function HallOfFame({ games }: { games: Game[] }) {
   );
 }
 
-// The effects run again when the cached route is shown again (cacheComponents)
 function HallRanking({ game, playerName }: { game: Game; playerName?: string }) {
-  const [ranking, setRanking] = useState<Ranking | null>(null);
-  const [own, setOwn] = useState<ScoreRow | null>(null);
   const playable = game.playable ?? false;
-
-  useEffect(() => {
-    let active = true;
-    fetchTop(game.id, playable).then((result) => {
-      if (active) setRanking(result);
-    });
-    return () => {
-      active = false;
-    };
-  }, [game.id, playable]);
-
-  useEffect(() => {
-    if (!playerName) return;
-    let active = true;
-    fetchOwnBest(game.id, playable, playerName).then((result) => {
-      if (active) setOwn(result);
-    });
-    return () => {
-      active = false;
-    };
-  }, [game.id, playable, playerName]);
+  const ranking = useRanking(game.id, playable);
+  const ownBest = useOwnBest(game.id, playable, playerName);
 
   const rows = ranking?.rows ?? [];
   const [first, second, third] = rows;
 
   return (
     <>
-      {ranking?.offline && (
-        <div className="lb-offline hall-offline" role="status">Sin conexión</div>
-      )}
+      <OfflineNotice ranking={ranking} className="hall-offline" />
 
       <div className="podium">
         <PodiumSlot place={2} row={second} />
@@ -85,10 +67,8 @@ function HallRanking({ game, playerName }: { game: Game; playerName?: string }) 
       </div>
 
       <ScoreTable rows={rows}>
-        {!ranking && <div className="lb-message" role="status">Cargando…</div>}
-        {ranking?.rows.length === 0 && <div className="lb-message">Sin puntuaciones aún</div>}
-        {/* The name check hides a row left over from a previous session */}
-        {own && own.name === playerName && <OwnBestRow game={game} row={own} delay={rows.length + 1} />}
+        <RankingMessage ranking={ranking} />
+        {ownBest && <OwnBestRow game={game} row={ownBest} delay={rows.length + 1} />}
       </ScoreTable>
     </>
   );
@@ -110,7 +90,7 @@ function PodiumSlot({ place, row }: { place: 1 | 2 | 3; row?: ScoreRow }) {
       </div>
       <div className="name">{row?.name ?? EMPTY_SLOT}</div>
       <div className="score" style={isChampion ? { fontSize: 20 } : undefined}>
-        {row?.score.toLocaleString("es-ES") ?? EMPTY_SLOT}
+        {row ? formatScore(row.score) : EMPTY_SLOT}
       </div>
       <div className="date">{row?.date ?? EMPTY_SLOT}</div>
     </div>
@@ -132,9 +112,9 @@ function ScoreTable({ rows, children }: { rows: ScoreRow[]; children: ReactNode 
           className={"tr" + (TOP_CLASSES[i] ?? "")}
           style={{ animationDelay: `${i * ROW_DELAY_MS}ms` }}
         >
-          <div className="rk">#{String(row.rank).padStart(2, "0")}</div>
+          <div className="rk">{formatRank(row.rank)}</div>
           <div className="pl">{row.name}</div>
-          <div className="sc">{row.score.toLocaleString("es-ES")}</div>
+          <div className="sc">{formatScore(row.score)}</div>
           <div className="dt">{row.date}</div>
         </div>
       ))}
@@ -148,9 +128,9 @@ function OwnBestRow({ game, row, delay }: { game: Game; row: ScoreRow; delay: nu
     <>
       <div className="tr you-label">▸ TU MEJOR MARCA EN {game.title}</div>
       <div className="tr you" style={{ animationDelay: `${delay * ROW_DELAY_MS}ms` }}>
-        <div className="rk" style={OWN_TEXT_STYLE}>#{String(row.rank).padStart(2, "0")}</div>
+        <div className="rk" style={OWN_TEXT_STYLE}>{formatRank(row.rank)}</div>
         <div className="pl" style={OWN_TEXT_STYLE}>{row.name}</div>
-        <div className="sc" style={OWN_SCORE_STYLE}>{row.score.toLocaleString("es-ES")}</div>
+        <div className="sc" style={OWN_SCORE_STYLE}>{formatScore(row.score)}</div>
         <div className="dt">{row.date}</div>
       </div>
     </>

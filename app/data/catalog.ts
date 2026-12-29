@@ -2,12 +2,11 @@
 import { cookies } from "next/headers";
 import type { Database } from "@/app/lib/supabase/database.types";
 import { createClient } from "@/app/lib/supabase/server";
+import { QUERY_TIMEOUT_MS } from "@/app/lib/supabase/timeout";
 import { GAMES, getGame, type Game } from "./games";
 
 type Tables = Database["public"]["Tables"];
 type StatsRow = Database["public"]["Views"]["game_stats"]["Row"];
-
-const TIMEOUT_MS = 5000;
 
 function formatPlays(plays: number): string {
   return plays < 1000 ? String(plays) : `${(plays / 1000).toFixed(1)}K`;
@@ -37,7 +36,7 @@ async function queryGames(id?: string): Promise<Game[] | null> {
 
   try {
     const supabase = await createClient();
-    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    const signal = AbortSignal.timeout(QUERY_TIMEOUT_MS);
 
     let games = supabase.from("games").select("*").order("sort_order");
     let stats = supabase.from("game_stats").select("*");

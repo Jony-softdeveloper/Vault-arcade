@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { formatRank, formatScore } from "@/app/data/format";
 import type { Game } from "@/app/data/games";
 import { FAQ, FEATURES, PERKS, STATS, TICKER, TOP_PLAYERS } from "@/app/data/home";
 import { FeatureIcon, FloatingSilhouettes } from "./HomeArt";
@@ -176,7 +177,7 @@ function TopPlayersCard() {
           const podiumClass = rank <= PODIUM_SIZE ? ` top${rank}` : "";
           return (
             <div key={row.player} className={"top-row" + podiumClass}>
-              <span className="tp-rk">#{String(rank).padStart(2, "0")}</span>
+              <span className="tp-rk">{formatRank(rank)}</span>
               <span className="tp-p">{row.player}</span>
               <span className="tp-s">{formatScore(row.score)}</span>
             </div>
@@ -185,10 +186,6 @@ function TopPlayersCard() {
       </div>
     </div>
   );
-}
-
-function formatScore(score: number) {
-  return score.toLocaleString("es-ES");
 }
 
 function PricingSection() {

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { uploadScore, type UploadResult } from "@/app/data/leaderboard";
-import { GUEST_NAME, saveScore } from "@/app/data/storage";
+import { formatScore } from "@/app/data/format";
+import { submitScore, type SubmitResult } from "@/app/data/leaderboard";
+import { GUEST_NAME } from "@/app/data/storage";
 
-type Status = "idle" | "saving" | "failed" | UploadResult;
+type Status = "idle" | "saving" | SubmitResult;
 
 type Props = {
   gameId: string;
@@ -20,19 +21,9 @@ export default function GameOverModal({ gameId, playable, score, name, onNameCha
   const [status, setStatus] = useState<Status>("idle");
 
   const save = async () => {
-    const entry = { game: gameId, score, name: name.trim() || GUEST_NAME };
-
-    // Games without a real implementation are only saved in this browser
-    if (!playable) {
-      setStatus(saveScore(entry) ? "saved" : "failed");
-      return;
-    }
-
     setStatus("saving");
-    const online = { ...entry, id: crypto.randomUUID() };
-    const stored = saveScore({ ...online, pending: true });
-    const result = await uploadScore({ ...online, at: Date.now() });
-    setStatus(result === "offline" && !stored ? "failed" : result);
+    const entry = { game: gameId, score, name: name.trim() || GUEST_NAME };
+    setStatus(await submitScore(entry, playable ?? false));
   };
 
   return (
@@ -40,7 +31,7 @@ export default function GameOverModal({ gameId, playable, score, name, onNameCha
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
         <h2 id="game-over-title">FIN DEL JUEGO</h2>
         <div className="final-label">PUNTUACIÓN FINAL</div>
-        <div className="final">{score.toLocaleString("es-ES")}</div>
+        <div className="final">{formatScore(score)}</div>
         {status === "saved" ? (
           <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
         ) : status === "offline" ? (

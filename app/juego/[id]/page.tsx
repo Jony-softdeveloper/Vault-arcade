@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Leaderboard from "@/app/components/Leaderboard";
 import { fetchGame } from "@/app/data/catalog";
+import { formatScore } from "@/app/data/format";
 import { GAMES } from "@/app/data/games";
 
 export function generateStaticParams() {
@@ -62,7 +63,7 @@ async function GameDetail({ params }: Pick<PageProps<"/juego/[id]">, "params">) 
             <div>
               <div className="l">Mejor global</div>
               <div className="v" style={{ color: "var(--magenta)", textShadow: "0 0 6px rgba(255,0,110,0.5)" }}>
-                {game.best.toLocaleString("es-ES")}
+                {formatScore(game.best)}
               </div>
             </div>
             <div>
