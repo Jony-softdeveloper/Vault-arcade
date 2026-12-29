@@ -824,6 +824,13 @@
     animation: typewriter 1.6s steps(22) forwards, caret 0.8s steps(1) infinite;
     width: 0;
   }
+  .toast-pending {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--yellow);
+    margin-top: 22px;
+  }
   @keyframes typewriter { to { width: 22ch; } }
   @keyframes caret { 50% { border-color: transparent; } }
 

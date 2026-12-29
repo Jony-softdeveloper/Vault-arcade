@@ -12,6 +12,8 @@ export type SavedScore = {
   score: number;
   name: string;
   at: number;
+  id?: string; // only for scores that are uploaded
+  pending?: boolean; // waiting to be uploaded
 };
 
 // localStorage may be unavailable (server, blocked storage) or hold bad JSON.
@@ -81,6 +83,19 @@ function readScores(): SavedScore[] {
 
 export function saveScore(entry: Omit<SavedScore, "at">): boolean {
   return writeJson(SCORES_KEY, [...readScores(), { ...entry, at: Date.now() }]);
+}
+
+// Marks an entry as no longer waiting: it was uploaded or rejected for good.
+export function clearPending(id: string) {
+  writeJson(
+    SCORES_KEY,
+    readScores().map((entry) => {
+      if (entry.id !== id) return entry;
+      const settled = { ...entry };
+      delete settled.pending;
+      return settled;
+    }),
+  );
 }
 
 const getServerUser = () => null;

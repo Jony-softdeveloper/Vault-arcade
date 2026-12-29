@@ -71,6 +71,7 @@ export default function GamePlayer({ game }: { game: Game }) {
       {over && (
         <GameOverModal
           gameId={game.id}
+          playable={game.playable}
           score={score}
           name={name}
           onNameChange={setTypedName}
