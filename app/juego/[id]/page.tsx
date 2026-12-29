@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TOP_CLASSES } from "@/app/components/rankClasses";
-import { GAMES, getGame } from "@/app/data/games";
+import { fetchGame } from "@/app/data/catalog";
+import { GAMES } from "@/app/data/games";
 import { detailScores } from "@/app/data/scores";
 
 export function generateStaticParams() {
@@ -36,7 +37,7 @@ function GameDetailSkeleton() {
 
 async function GameDetail({ params }: Pick<PageProps<"/juego/[id]">, "params">) {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await fetchGame(id);
   if (!game) notFound();
 
   const scores = detailScores(game.id);
