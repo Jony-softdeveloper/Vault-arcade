@@ -94,6 +94,7 @@ export default function AsteroidsPlayer({ game }: { game: Game }) {
       {finalScore !== null && (
         <GameOverModal
           gameId={game.id}
+          playable={game.playable}
           score={finalScore}
           name={name}
           onNameChange={setTypedName}

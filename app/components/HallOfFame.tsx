@@ -1,30 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { GAMES, type Game } from "@/app/data/games";
-import { hallScores, type ScoreRow } from "@/app/data/scores";
+import { useState, type ReactNode } from "react";
+import { formatRank, formatScore } from "@/app/data/format";
+import type { Game } from "@/app/data/games";
+import type { ScoreRow } from "@/app/data/leaderboard";
 import { useUser } from "@/app/data/storage";
 import { TOP_CLASSES } from "./rankClasses";
-
-// Simulated "your best" values from the prototype, not connected to av_scores yet.
-const OWN_BASE_RANK = 8;
-const OWN_RANK_SPREAD = 4;
-const OWN_REFERENCE_ROW = 5;
-const OWN_SCORE_GAP = 2400;
-const OWN_DATE = "11/05/2026";
+import { OfflineNotice, RankingMessage } from "./RankingStatus";
+import { useOwnBest, useRanking } from "./useRanking";
 
 const ROW_DELAY_MS = 50;
 
 const OWN_TEXT_STYLE = { color: "var(--yellow)" };
 const OWN_SCORE_STYLE = { ...OWN_TEXT_STYLE, textShadow: "0 0 6px rgba(245,255,0,0.5)" };
 
-export default function HallOfFame() {
+export default function HallOfFame({ games }: { games: Game[] }) {
   const user = useUser();
-  const [game, setGame] = useState(GAMES[0]);
-
-  const rows = hallScores(game.id);
-  const [first, second, third] = rows;
+  const [gameId, setGameId] = useState(games[0]?.id);
+  const game = games.find((g) => g.id === gameId) ?? games[0];
 
   return (
     <div className="av-hall fade-in">
@@ -34,22 +28,18 @@ export default function HallOfFame() {
       </div>
 
       <div className="hall-tabs">
-        {GAMES.map((g) => (
-          <button key={g.id} className={"chip" + (game.id === g.id ? " active" : "")} onClick={() => setGame(g)}>
-            {g.title}
+        {games.map((option) => (
+          <button
+            key={option.id}
+            className={"chip" + (game?.id === option.id ? " active" : "")}
+            onClick={() => setGameId(option.id)}
+          >
+            {option.title}
           </button>
         ))}
       </div>
 
-      <div className="podium">
-        <PodiumSlot place={2} row={second} />
-        <PodiumSlot place={1} row={first} />
-        <PodiumSlot place={3} row={third} />
-      </div>
-
-      <ScoreTable rows={rows}>
-        {user && <OwnBestRow game={game} playerName={user.name} rows={rows} />}
-      </ScoreTable>
+      {game && <HallRanking key={game.id} game={game} playerName={user?.name} />}
 
       <div style={{ textAlign: "center", marginTop: 32 }}>
         <Link href="/gallery" className="btn lg">VOLVER A LA BIBLIOTECA</Link>
@@ -58,9 +48,36 @@ export default function HallOfFame() {
   );
 }
 
-const PODIUM_CLASSES = { 1: "gold", 2: "silver", 3: "bronze" };
+function HallRanking({ game, playerName }: { game: Game; playerName?: string }) {
+  const playable = game.playable ?? false;
+  const ranking = useRanking(game.id, playable);
+  const ownBest = useOwnBest(game.id, playable, playerName);
 
-function PodiumSlot({ place, row }: { place: 1 | 2 | 3; row: ScoreRow }) {
+  const rows = ranking?.rows ?? [];
+  const [first, second, third] = rows;
+
+  return (
+    <>
+      <OfflineNotice ranking={ranking} className="hall-offline" />
+
+      <div className="podium">
+        <PodiumSlot place={2} row={second} />
+        <PodiumSlot place={1} row={first} />
+        <PodiumSlot place={3} row={third} />
+      </div>
+
+      <ScoreTable rows={rows}>
+        <RankingMessage ranking={ranking} />
+        {ownBest && <OwnBestRow game={game} row={ownBest} delay={rows.length + 1} />}
+      </ScoreTable>
+    </>
+  );
+}
+
+const PODIUM_CLASSES = { 1: "gold", 2: "silver", 3: "bronze" };
+const EMPTY_SLOT = "---";
+
+function PodiumSlot({ place, row }: { place: 1 | 2 | 3; row?: ScoreRow }) {
   const isChampion = place === 1;
 
   return (
@@ -71,16 +88,16 @@ function PodiumSlot({ place, row }: { place: 1 | 2 | 3; row: ScoreRow }) {
       <div className="rank-num" style={isChampion ? { fontSize: 36, marginTop: 4 } : undefined}>
         {String(place).padStart(2, "0")}
       </div>
-      <div className="name">{row.name}</div>
+      <div className="name">{row?.name ?? EMPTY_SLOT}</div>
       <div className="score" style={isChampion ? { fontSize: 20 } : undefined}>
-        {row.score.toLocaleString("es-ES")}
+        {row ? formatScore(row.score) : EMPTY_SLOT}
       </div>
-      <div className="date">{row.date}</div>
+      <div className="date">{row?.date ?? EMPTY_SLOT}</div>
     </div>
   );
 }
 
-function ScoreTable({ rows, children }: { rows: ScoreRow[]; children: React.ReactNode }) {
+function ScoreTable({ rows, children }: { rows: ScoreRow[]; children: ReactNode }) {
   return (
     <div className="hall-table">
       <div className="th">
@@ -91,13 +108,13 @@ function ScoreTable({ rows, children }: { rows: ScoreRow[]; children: React.Reac
       </div>
       {rows.map((row, i) => (
         <div
-          key={row.name + i}
+          key={row.rank}
           className={"tr" + (TOP_CLASSES[i] ?? "")}
           style={{ animationDelay: `${i * ROW_DELAY_MS}ms` }}
         >
-          <div className="rk">#{String(row.rank).padStart(2, "0")}</div>
+          <div className="rk">{formatRank(row.rank)}</div>
           <div className="pl">{row.name}</div>
-          <div className="sc">{row.score.toLocaleString("es-ES")}</div>
+          <div className="sc">{formatScore(row.score)}</div>
           <div className="dt">{row.date}</div>
         </div>
       ))}
@@ -106,20 +123,15 @@ function ScoreTable({ rows, children }: { rows: ScoreRow[]; children: React.Reac
   );
 }
 
-type OwnBestRowProps = { game: Game; playerName: string; rows: ScoreRow[] };
-
-function OwnBestRow({ game, playerName, rows }: OwnBestRowProps) {
-  const rank = OWN_BASE_RANK + (game.id.length % OWN_RANK_SPREAD);
-  const score = rows[OWN_REFERENCE_ROW].score - OWN_SCORE_GAP;
-
+function OwnBestRow({ game, row, delay }: { game: Game; row: ScoreRow; delay: number }) {
   return (
     <>
       <div className="tr you-label">▸ TU MEJOR MARCA EN {game.title}</div>
-      <div className="tr you" style={{ animationDelay: `${(rows.length + 1) * ROW_DELAY_MS}ms` }}>
-        <div className="rk" style={OWN_TEXT_STYLE}>#{String(rank).padStart(2, "0")}</div>
-        <div className="pl" style={OWN_TEXT_STYLE}>{playerName}</div>
-        <div className="sc" style={OWN_SCORE_STYLE}>{score.toLocaleString("es-ES")}</div>
-        <div className="dt">{OWN_DATE}</div>
+      <div className="tr you" style={{ animationDelay: `${delay * ROW_DELAY_MS}ms` }}>
+        <div className="rk" style={OWN_TEXT_STYLE}>{formatRank(row.rank)}</div>
+        <div className="pl" style={OWN_TEXT_STYLE}>{row.name}</div>
+        <div className="sc" style={OWN_SCORE_STYLE}>{formatScore(row.score)}</div>
+        <div className="dt">{row.date}</div>
       </div>
     </>
   );

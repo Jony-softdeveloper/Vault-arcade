@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatScore } from "@/app/data/format";
 
 type PlayerHudProps = {
   gameId: string;
@@ -21,7 +22,7 @@ export default function PlayerHud({ gameId, name, score, lives, level, paused, o
         </div>
         <div className="hud-stat">
           <div className="l">Puntuación</div>
-          <div className="v">{score.toLocaleString("es-ES")}</div>
+          <div className="v">{formatScore(score)}</div>
         </div>
         <div className="hud-stat lives">
           <div className="l">Vidas</div>

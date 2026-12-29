@@ -599,6 +599,21 @@
     border-bottom: 1px solid var(--line);
     letter-spacing: 0.14em;
   }
+  .lb-offline {
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--yellow);
+    border-bottom: 1px solid var(--line-2);
+  }
+  .hall-offline { text-align: center; border-bottom: 0; }
+  .lb-message {
+    padding: 24px 16px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
   .lb-row {
     display: grid;
     grid-template-columns: 36px 1fr 110px;
@@ -823,6 +838,13 @@
     border-right: 2px solid var(--green);
     animation: typewriter 1.6s steps(22) forwards, caret 0.8s steps(1) infinite;
     width: 0;
+  }
+  .toast-pending {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--yellow);
+    margin-top: 22px;
   }
   @keyframes typewriter { to { width: 22ch; } }
   @keyframes caret { 50% { border-color: transparent; } }
@@ -1247,4 +1269,18 @@
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
   @keyframes spinpix { to { transform: rotate(360deg); } }
+
+  /* ===== catalog loading placeholders ===== */
+  .card.skeleton, .mini-card.skeleton { pointer-events: none; }
+  .skeleton .cover, .skeleton .mini-cover {
+    display: flex; align-items: center; justify-content: center;
+    background: repeating-linear-gradient(0deg, var(--bg-3) 0 3px, var(--bg-2) 3px 6px);
+  }
+  .skeleton-text { font-size: 8px; letter-spacing: 0.2em; color: var(--ink-faint); animation: blink 1s steps(1) infinite; }
+  .skeleton-line { height: 12px; background: var(--line); }
+  .skeleton .title-line { width: 60%; }
+  .skeleton .desc-line { width: 90%; height: 30px; }
+  .skeleton .button-line { width: 40%; height: 34px; align-self: flex-end; }
+  .skeleton .cat-line { width: 40%; height: 8px; margin-top: 6px; }
+  @media (prefers-reduced-motion: reduce) { .skeleton-text { animation: none; } }
 }

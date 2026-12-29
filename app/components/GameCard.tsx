@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { MouseEvent } from "react";
+import { formatScore } from "@/app/data/format";
 import type { Game } from "@/app/data/games";
 
 // Colors not listed here use the default cyan button.
@@ -35,7 +36,7 @@ export default function GameCard({ game }: { game: Game }) {
         <div className="row">
           <div className="score-badge">
             <span>MEJOR PUNTUACIÓN</span>
-            <b>{game.best.toLocaleString("es-ES")}</b>
+            <b>{formatScore(game.best)}</b>
           </div>
           {/* The whole card is the link, so this is only the visual button */}
           <span className={"btn " + (BUTTON_CLASS[game.color] ?? "")}>JUGAR</span>

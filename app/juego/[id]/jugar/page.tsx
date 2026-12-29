@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import AsteroidsPlayer from "@/app/components/AsteroidsPlayer";
 import GamePlayer from "@/app/components/GamePlayer";
-import { GAMES, getGame } from "@/app/data/games";
+import { fetchGame } from "@/app/data/catalog";
+import { GAMES } from "@/app/data/games";
 
 export function generateStaticParams() {
   return GAMES.map((game) => ({ id: game.id }));
@@ -19,7 +20,7 @@ export default function PlayPage({ params }: PageProps<"/juego/[id]/jugar">) {
 
 async function Player({ params }: Pick<PageProps<"/juego/[id]/jugar">, "params">) {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await fetchGame(id);
   if (!game) notFound();
 
   if (game.id === "asteroides") return <AsteroidsPlayer key={game.id} game={game} />;

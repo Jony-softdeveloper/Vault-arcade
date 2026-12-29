@@ -28,7 +28,7 @@ Usa siempre /frontend-design para crear UI.
 
 ## Arquitectura
 
-El MVP visual (SPEC 01) y la Home (SPEC 02) ya están implementados, con datos mock y sin juegos reales. Specs en `specs/`.
+Implementados: MVP visual (SPEC 01), Home (SPEC 02), juego Asteroides (SPEC 03) y catálogo y leaderboard en Supabase (SPEC 04). El resto de juegos son simulados. Specs en `specs/`.
 
 | Ruta | Pantalla |
 | --- | --- |
@@ -40,7 +40,7 @@ El MVP visual (SPEC 01) y la Home (SPEC 02) ya están implementados, con datos m
 | `/salon` | Salón de la Fama |
 
 - `app/components/`: componentes de UI. `RevealRoot.tsx` gestiona las animaciones de aparición al hacer scroll.
-- `app/data/`: datos mock (`games.ts`, `home.ts`, `scores.ts`) y `storage.ts`, único acceso a `localStorage` (`av_user`, `av_scores`).
+- `app/data/`: `catalog.ts` (catálogo, solo servidor), `leaderboard.ts` (puntuaciones, navegador), `games.ts` (respaldo sin conexión), `home.ts` (mock) y `storage.ts`, único acceso a `localStorage` (`av_user`, `av_scores`).
 - `app/globals.css`: tema y estilos.
 - Con `cacheComponents` las rutas ocultas siguen vivas: reiniciar estado y observers al volver a mostrarlas.
 
@@ -50,7 +50,10 @@ El MVP visual (SPEC 01) y la Home (SPEC 02) ya están implementados, con datos m
 - `app/lib/supabase/client.ts`: crea cliente para navegador (`createBrowserClient`). Se usa en Client Components (`"use client"`): formularios, login, realtime.
 - `app/lib/supabase/server.ts`: crea cliente de servidor que lee/escribe la sesión en cookies (`await createClient()`). Se usa en Server Components, Server Actions y Route Handlers. Con `cacheComponents`, lo que lo use debe ir dentro de `<Suspense>`.
 - `proxy.ts` (raíz) llama a `app/lib/supabase/proxy.ts`, que refresca la sesión en cada petición. No redirige ni protege rutas.
-- Aún sin tablas en uso ni Auth real: la app sigue con datos mock y sesión simulada.
+- Tablas `games` y `scores`, vista `game_stats`, con RLS (SPEC 04). SQL en `supabase/migrations/`, ejecutado a mano: no aparece en el historial de migraciones. Tipos en `app/lib/supabase/database.types.ts`.
+- El catálogo se lee solo con `fetchGames()` / `fetchGame(id)`; si Supabase falla o tarda más de 5 s, usa `GAMES`. Cada juego nuevo va en `GAMES` y en la tabla `games`, en el mismo cambio.
+- Puntuaciones: solo juegos con `playable = true` se suben. Sin conexión quedan `pending` en `av_scores` y `ScoreSync` las reintenta.
+- Sin Auth real: la sesión sigue simulada y el `insert` en `scores` es público.
 - Variables de entorno en `.env.local` (raíz); plantilla: `.env.template`. Los `.env*` reales están ignorados por git.
 
 ### Configuración no estándar (`next.config.ts`)

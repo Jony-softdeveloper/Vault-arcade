@@ -2,22 +2,28 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { GUEST_NAME, saveScore } from "@/app/data/storage";
+import { formatScore } from "@/app/data/format";
+import { submitScore, type SubmitResult } from "@/app/data/leaderboard";
+import { GUEST_NAME } from "@/app/data/storage";
+
+type Status = "idle" | "saving" | SubmitResult;
 
 type Props = {
   gameId: string;
+  playable?: boolean;
   score: number;
   name: string;
   onNameChange: (name: string) => void;
   onRestart: () => void;
 };
 
-export default function GameOverModal({ gameId, score, name, onNameChange, onRestart }: Props) {
-  const [status, setStatus] = useState<"idle" | "saved" | "failed">("idle");
+export default function GameOverModal({ gameId, playable, score, name, onNameChange, onRestart }: Props) {
+  const [status, setStatus] = useState<Status>("idle");
 
-  const save = () => {
-    const ok = saveScore({ game: gameId, score, name: name || GUEST_NAME });
-    setStatus(ok ? "saved" : "failed");
+  const save = async () => {
+    setStatus("saving");
+    const entry = { game: gameId, score, name: name.trim() || GUEST_NAME };
+    setStatus(await submitScore(entry, playable ?? false));
   };
 
   return (
@@ -25,9 +31,13 @@ export default function GameOverModal({ gameId, score, name, onNameChange, onRes
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
         <h2 id="game-over-title">FIN DEL JUEGO</h2>
         <div className="final-label">PUNTUACIÓN FINAL</div>
-        <div className="final">{score.toLocaleString("es-ES")}</div>
+        <div className="final">{formatScore(score)}</div>
         {status === "saved" ? (
           <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+        ) : status === "offline" ? (
+          <div className="toast-pending" role="status">
+            Guardada en este equipo. Se subirá al recuperar la conexión.
+          </div>
         ) : (
           <div className="input-row">
             <input
@@ -36,7 +46,14 @@ export default function GameOverModal({ gameId, score, name, onNameChange, onRes
               placeholder="TUS INICIALES"
               aria-label="Tus iniciales"
             />
-            <button className="btn yellow" onClick={save}>GUARDAR PUNTUACIÓN</button>
+            <button className="btn yellow" onClick={save} disabled={status === "saving"}>
+              {status === "saving" ? "GUARDANDO…" : "GUARDAR PUNTUACIÓN"}
+            </button>
+          </div>
+        )}
+        {status === "rejected" && (
+          <div role="alert" style={{ color: "var(--magenta)", fontSize: 12 }}>
+            El servidor rechazó la puntuación.
           </div>
         )}
         {status === "failed" && (

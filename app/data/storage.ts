@@ -12,7 +12,12 @@ export type SavedScore = {
   score: number;
   name: string;
   at: number;
+  id?: string; // only for scores that are uploaded
+  pending?: boolean; // waiting to be uploaded
 };
+
+export type NewScore = Pick<SavedScore, "game" | "name" | "score">;
+export type UploadableScore = NewScore & { id: string };
 
 // localStorage may be unavailable (server, blocked storage) or hold bad JSON.
 function readJson(key: string): unknown {
@@ -60,7 +65,8 @@ function readUser(): User | null {
 }
 
 export function signIn(name: string) {
-  const user: User = { name: (name || "PLAYER1").toUpperCase().slice(0, 10) };
+  // Trimmed like the names of the saved scores, so both can be matched
+  const user: User = { name: name.trim().toUpperCase().slice(0, 10).trim() || "PLAYER1" };
   writeJson(USER_KEY, user);
   emitChange();
 }
@@ -81,6 +87,40 @@ function readScores(): SavedScore[] {
 
 export function saveScore(entry: Omit<SavedScore, "at">): boolean {
   return writeJson(SCORES_KEY, [...readScores(), { ...entry, at: Date.now() }]);
+}
+
+// Best first; ties go to the oldest one, like the online ranking
+export function localScores(gameId: string): SavedScore[] {
+  return readScores()
+    .filter((entry) => entry.game === gameId)
+    .sort((a, b) => b.score - a.score || a.at - b.at);
+}
+
+export function pendingScores(): (SavedScore & UploadableScore)[] {
+  return readScores().filter(
+    (entry): entry is SavedScore & UploadableScore => Boolean(entry.pending && entry.id),
+  );
+}
+
+// Removes an entry the server will never accept, so it doesn't show offline
+export function discardScore(id: string) {
+  writeJson(
+    SCORES_KEY,
+    readScores().filter((entry) => entry.id !== id),
+  );
+}
+
+// Marks an uploaded entry as no longer waiting
+export function clearPending(id: string) {
+  writeJson(
+    SCORES_KEY,
+    readScores().map((entry) => {
+      if (entry.id !== id) return entry;
+      const settled = { ...entry };
+      delete settled.pending;
+      return settled;
+    }),
+  );
 }
 
 const getServerUser = () => null;
