@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Courier_Prime, JetBrains_Mono, Press_Start_2P } from "next/font/google";
 import Footer from "./components/Footer";
 import Nav from "./components/Nav";
+import ScoreSync from "./components/ScoreSync";
 import "./globals.css";
 
 const pressStart = Press_Start_2P({
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="av-main">{children}</main>
           <Footer />
         </div>
+        <ScoreSync />
       </body>
     </html>
   );

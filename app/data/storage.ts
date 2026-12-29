@@ -85,6 +85,19 @@ export function saveScore(entry: Omit<SavedScore, "at">): boolean {
   return writeJson(SCORES_KEY, [...readScores(), { ...entry, at: Date.now() }]);
 }
 
+// Best first; ties go to the oldest one, like the online ranking
+export function localScores(gameId: string): SavedScore[] {
+  return readScores()
+    .filter((entry) => entry.game === gameId)
+    .sort((a, b) => b.score - a.score || a.at - b.at);
+}
+
+export function pendingScores(): (SavedScore & { id: string })[] {
+  return readScores().filter(
+    (entry): entry is SavedScore & { id: string } => Boolean(entry.pending && entry.id),
+  );
+}
+
 // Marks an entry as no longer waiting: it was uploaded or rejected for good.
 export function clearPending(id: string) {
   writeJson(
