@@ -1,6 +1,6 @@
 # SPEC 04 — Catálogo y leaderboard en Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02, SPEC 03
 > **Fecha:** 2026-12-28
 > **Objetivo:** Leer el catálogo de juegos y las puntuaciones desde Supabase, con respaldo local cuando no hay conexión.
@@ -129,23 +129,23 @@ Reglas para todos los pasos:
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` termina sin errores.
-- [ ] `npx tsc --noEmit` termina sin errores.
-- [ ] `npx eslint --ignore-pattern 'references/**'` termina sin errores.
-- [ ] `games` tiene 9 filas y `scores` tiene RLS activado.
-- [ ] Cambiar un `title` en la tabla `games` se ve en `/gallery` al recargar.
-- [ ] Guardar una partida de `ASTEROIDES` crea una fila en `scores`.
-- [ ] Con más de 12 puntuaciones, se muestran solo las 12 mejores, con el top 3 destacado.
-- [ ] Esa puntuación aparece en `/salon` y en `/juego/asteroides`, también desde otro navegador.
-- [ ] `best` y `plays` de `ASTEROIDES` coinciden con el máximo y el número de filas en `scores`.
-- [ ] Guardar en `ROCAS` no crea filas en `scores`.
-- [ ] Un juego sin puntuaciones muestra `Sin puntuaciones aún`.
-- [ ] Con una URL de Supabase inválida, `/`, `/gallery`, el detalle y el salón cargan con el catálogo de respaldo.
-- [ ] En ese caso, el detalle y el salón muestran `Sin conexión` y las puntuaciones locales.
-- [ ] Guardar con la red cortada deja la entrada con `pending: true` en `av_scores`.
-- [ ] Al recuperar la red, se sube una sola vez.
-- [ ] Un `insert` con nombre de 11 caracteres, score negativo, score mayor que 1000000 o juego no jugable es rechazado.
-- [ ] Un `update` o `delete` en `scores` con la clave pública no cambia nada.
+- [✅] `npm run build` termina sin errores.
+- [✅] `npx tsc --noEmit` termina sin errores.
+- [✅] `npx eslint --ignore-pattern 'references/**'` termina sin errores.
+- [✅] `games` tiene 9 filas y `scores` tiene RLS activado.
+- [✅] Cambiar un `title` en la tabla `games` se ve en `/gallery` al recargar.
+- [✅] Guardar una partida de `ASTEROIDES` crea una fila en `scores`.
+- [✅] Con más de 12 puntuaciones, se muestran solo las 12 mejores, con el top 3 destacado.
+- [✅] Esa puntuación aparece en `/salon` y en `/juego/asteroides`, también desde otro navegador.
+- [✅] `best` y `plays` de `ASTEROIDES` coinciden con el máximo y el número de filas en `scores`.
+- [✅] Guardar en `ROCAS` no crea filas en `scores`.
+- [✅] Un juego sin puntuaciones muestra `Sin puntuaciones aún`.
+- [✅] Con una URL de Supabase inválida, `/`, `/gallery`, el detalle y el salón cargan con el catálogo de respaldo.
+- [✅] En ese caso, el detalle y el salón muestran `Sin conexión` y las puntuaciones locales.
+- [✅] Guardar con la red cortada deja la entrada con `pending: true` en `av_scores`.
+- [✅] Al recuperar la red, se sube una sola vez.
+- [✅] Un `insert` con nombre de 11 caracteres, score negativo, score mayor que 1000000 o juego no jugable es rechazado.
+- [✅] Un `update` o `delete` en `scores` con la clave pública no cambia nada.
 
 ## Decisiones
 
