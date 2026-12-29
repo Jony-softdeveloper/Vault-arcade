@@ -11,6 +11,7 @@ export type Game = {
   best: number;
   plays: string;
   keyboardOnly?: boolean; // no touch controls yet
+  playable?: boolean; // has a real game and saves scores online
 };
 
 export const GAMES: Game[] = [
@@ -113,6 +114,7 @@ export const GAMES: Game[] = [
     best: 32500,
     plays: "0.8K",
     keyboardOnly: true,
+    playable: true,
   },
 ];
 

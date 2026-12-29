@@ -1,8 +1,9 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { GAMES, type Game } from "@/app/data/games";
+import { Suspense, type ReactNode } from "react";
+import type { Game } from "@/app/data/games";
 import { FAQ, FEATURES, PERKS, STATS, TICKER, TOP_PLAYERS } from "@/app/data/home";
 import { FeatureIcon, FloatingSilhouettes } from "./HomeArt";
+import { MiniCardSkeletons } from "./GameSkeletons";
 import RevealRoot from "./RevealRoot";
 
 const FEATURED_GAMES_COUNT = 6;
@@ -22,12 +23,12 @@ function MiniCard({ game }: { game: Game }) {
   );
 }
 
-export default function Home() {
+export default function Home({ gamesPromise }: { gamesPromise: Promise<Game[]> }) {
   return (
     <RevealRoot className="home fade-in">
       <HeroSection />
       <FeaturesSection />
-      <GamesSection />
+      <GamesSection gamesPromise={gamesPromise} />
       <StatsSection />
       <ActivitySection />
       <PricingSection />
@@ -95,13 +96,18 @@ function FeaturesSection() {
   );
 }
 
-function GamesSection() {
+async function FeaturedGames({ gamesPromise }: { gamesPromise: Promise<Game[]> }) {
+  const games = await gamesPromise;
+  return games.slice(0, FEATURED_GAMES_COUNT).map((game) => <MiniCard key={game.id} game={game} />);
+}
+
+function GamesSection({ gamesPromise }: { gamesPromise: Promise<Game[]> }) {
   return (
     <Section number="02" color="cyan" title="JUEGOS DISPONIBLES AHORA">
       <div className="mini-rail">
-        {GAMES.slice(0, FEATURED_GAMES_COUNT).map((game) => (
-          <MiniCard key={game.id} game={game} />
-        ))}
+        <Suspense fallback={<MiniCardSkeletons count={FEATURED_GAMES_COUNT} />}>
+          <FeaturedGames gamesPromise={gamesPromise} />
+        </Suspense>
       </div>
       <div style={{ textAlign: "center", marginTop: 24 }}>
         <Link href="/gallery" className="btn lg">VER TODOS LOS JUEGOS →</Link>

@@ -1,18 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { CATEGORIES, GAMES } from "@/app/data/games";
+import { Suspense, use, useState } from "react";
+import { CATEGORIES, type Game } from "@/app/data/games";
 import GameCard from "./GameCard";
+import { CardSkeletons } from "./GameSkeletons";
 
-export default function Library() {
+type Category = (typeof CATEGORIES)[number];
+
+export default function Library({ gamesPromise }: { gamesPromise: Promise<Game[]> }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("TODOS");
-
-  const filtered = GAMES.filter(
-    (game) =>
-      (category === "TODOS" || game.cat === category) &&
-      game.title.toLowerCase().includes(query.toLowerCase()),
-  );
+  const [category, setCategory] = useState<Category>("TODOS");
 
   return (
     <div className="fade-in">
@@ -47,18 +44,31 @@ export default function Library() {
       </div>
 
       <div className="av-grid">
-        {filtered.map((game) => (
-          <GameCard key={game.id} game={game} />
-        ))}
-        {filtered.length === 0 && (
-          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: 80, color: "var(--ink-faint)" }}>
-            <div className="pixel" style={{ fontSize: 14, color: "var(--magenta)", marginBottom: 12 }}>
-              NO HAY RESULTADOS
-            </div>
-            <div>Intenta otra búsqueda o categoría.</div>
-          </div>
-        )}
+        <Suspense fallback={<CardSkeletons />}>
+          <GameList gamesPromise={gamesPromise} query={query} category={category} />
+        </Suspense>
       </div>
     </div>
   );
+}
+
+function GameList({ gamesPromise, query, category }: { gamesPromise: Promise<Game[]>; query: string; category: Category }) {
+  const filtered = use(gamesPromise).filter(
+    (game) =>
+      (category === "TODOS" || game.cat === category) &&
+      game.title.toLowerCase().includes(query.toLowerCase()),
+  );
+
+  if (filtered.length === 0) {
+    return (
+      <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: 80, color: "var(--ink-faint)" }}>
+        <div className="pixel" style={{ fontSize: 14, color: "var(--magenta)", marginBottom: 12 }}>
+          NO HAY RESULTADOS
+        </div>
+        <div>Intenta otra búsqueda o categoría.</div>
+      </div>
+    );
+  }
+
+  return filtered.map((game) => <GameCard key={game.id} game={game} />);
 }
